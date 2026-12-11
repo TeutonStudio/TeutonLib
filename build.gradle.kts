@@ -223,6 +223,10 @@ dependencies {
             runtimeOnly(localCompileJars.matching { include("cc-aeroworks-*.jar", "aeroworks-*.jar") })
         }
     }
+    if (providers.gradleProperty("heliTests").isPresent) {
+        require(providers.gradleProperty("peripheralTests").isPresent) { "heliTests requires peripheralTests" }
+        runtimeOnly(files("dependencies/verification/simulated_addition-1.0.2.jar"))
+    }
     if (csoRuntime == "all" || providers.gradleProperty("dbwTests").isPresent) {
         runtimeOnly(localCompileJars.matching { include("drivebywire-*.jar") })
     }

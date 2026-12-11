@@ -1,192 +1,36 @@
 {
-  "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "side": "create:block/item_drain_side",
-    "top": "teutonlib:block/item_drain_top_open",
-    "grate": "create:block/item_drain_top",
-    "pump": "create:block/pump",
-    "bottom": "create:block/copper_underside",
-    "particle": "create:block/item_drain_side"
+    "top": "create:block/item_drain_top",
+    "particle": "#top"
   },
   "elements": [
     {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        13,
-        16
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            3,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "east": {
-          "uv": [
-            0,
-            3,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "south": {
-          "uv": [
-            0,
-            3,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "west": {
-          "uv": [
-            0,
-            3,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#top"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#bottom"
-        }
-      }
+      "from": [0, 13, 0],
+      "to": [16, 13, 2],
+      "faces": {"up": {"uv": [0, 0, 16, 2], "texture": "#top"}}
     },
     {
-      "name": "gitter",
-      "from": [
-        2,
-        11.25,
-        2
-      ],
-      "to": [
-        14,
-        11.25,
-        14
-      ],
-      "rotation": {
-        "angle": 0,
-        "axis": "x",
-        "origin": [
-          0,
-          0.25,
-          0
-        ]
-      },
-      "faces": {
-        "up": {
-          "uv": [
-            2,
-            2,
-            14,
-            14
-          ],
-          "texture": "#grate"
-        },
-        "down": {
-          "uv": [
-            2,
-            2,
-            14,
-            14
-          ],
-          "texture": "#grate"
-        }
-      }
+      "from": [0, 13, 14],
+      "to": [16, 13, 16],
+      "faces": {"up": {"uv": [0, 14, 16, 16], "texture": "#top"}}
     },
     {
-      "name": "innen",
-      "from": [
-        14,
-        5,
-        2
-      ],
-      "to": [
-        2,
-        13,
-        14
-      ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          14,
-          5,
-          2
-        ]
-      },
+      "from": [0, 13, 2],
+      "to": [2, 13, 14],
+      "faces": {"up": {"uv": [0, 2, 2, 14], "texture": "#top"}}
+    },
+    {
+      "from": [14, 13, 2],
+      "to": [16, 13, 14],
+      "faces": {"up": {"uv": [14, 2, 16, 14], "texture": "#top"}}
+    },
+    {
+      "from": [2, 11.25, 2],
+      "to": [14, 11.25, 14],
       "faces": {
-        "north": {
-          "uv": [
-            2,
-            3,
-            14,
-            11
-          ],
-          "texture": "#side"
-        },
-        "east": {
-          "uv": [
-            2,
-            3,
-            14,
-            11
-          ],
-          "texture": "#side"
-        },
-        "south": {
-          "uv": [
-            2,
-            3,
-            14,
-            11
-          ],
-          "texture": "#side"
-        },
-        "west": {
-          "uv": [
-            2,
-            3,
-            14,
-            11
-          ],
-          "texture": "#side"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            6,
-            6
-          ],
-          "texture": "#pump"
-        }
+        "up": {"uv": [2, 2, 14, 14], "texture": "#top"},
+        "down": {"uv": [2, 2, 14, 14], "texture": "#top"}
       }
     }
   ]

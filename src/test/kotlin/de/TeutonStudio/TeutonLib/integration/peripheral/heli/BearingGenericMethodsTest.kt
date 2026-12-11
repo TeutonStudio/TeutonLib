@@ -9,6 +9,18 @@ import org.junit.jupiter.api.Test
 
 class BearingGenericMethodsTest {
     @Test
+    fun explicitPeripheralExportsFlightMethodsWithoutGenericDecoration() {
+        val methods = GyroscopicBearingPeripheral::class.java.methods
+            .filter { it.getAnnotation(LuaFunction::class.java) != null }
+            .associateBy { it.name }
+        assertEquals(setOf("adjustTilt", "setTargetDirection"), methods.keys)
+        methods.values.forEach { method ->
+            assertEquals(Map::class.java, method.parameterTypes.single())
+            assertTrue(method.getAnnotation(LuaFunction::class.java).mainThread)
+        }
+    }
+
+    @Test
     fun directPeripheralMethodsTargetAllGyroscopicBearingSubclasses() {
         val methods = BearingGenericMethods.javaClass.methods
             .filter { it.getAnnotation(LuaFunction::class.java) != null }

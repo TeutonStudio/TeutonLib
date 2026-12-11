@@ -1,5 +1,7 @@
 # Gyroscopic bearing control
 
+> Local 1.6.4 candidate, verified November 29, 2026: real CraftOS calls passed for direct, wired and Peripheral Link gyro connections, including Directional Bearing 1.0.2. The historical 1.6.0 restriction below no longer applies to this candidate. Full helicopter flight acceptance remains separate. See the [current verification report](https://github.com/TeutonStudio/TeutonLib/blob/master/docs/release-1.6.4.md).
+
 [Deutsch](Gyroskop-Steuerung) · **English** · [Overview](English)
 
 Aeronautics' Gyroscopic Propeller Bearing exposes `gyroscopic_propeller_bearing` to CC:Tweaked. Generic extra methods also apply to subclasses such as Simulated Addition's directional bearing, retaining their existing types/methods. Requires **CC:Tweaked, Aeronautics, Simulated and Sable**; the verified access path is through a **Peripheral Link**. **November 13, 2026 check:** the directly attached native bearing in release 1.6.0 exposes no `setTargetDirection` (`nil`). Direct/wired extra-method support is therefore not verified; use a link and check available methods before calling.

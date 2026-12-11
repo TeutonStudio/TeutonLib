@@ -36,13 +36,12 @@ object TrainPortalVisuals {
         ServerPlayer::class.java, ServerLevel::class.java, ServerSubLevel::class.java).also { it.isAccessible = true }
     private val viewerDimensions = WeakHashMap<ServerPlayer, ResourceKey<Level>>()
 
+    private class PortalView(val key: Any, var side: Double = 1.0)
     private class View {
         var searchedAt = Long.MIN_VALUE
         var searchedBox: AABB? = null
         var nearby: List<Portal> = emptyList()
-        var portal: Portal? = null
-        var key: Any? = null
-        var side = 1.0
+        val portals = linkedMapOf<Portal, PortalView>()
     }
     private val views = WeakHashMap<ServerSubLevel, View>()
     private val activeViews = WeakHashMap<ServerLevel, MutableSet<ServerSubLevel>>()
@@ -76,44 +75,46 @@ object TrainPortalVisuals {
             portal.originPos, portal.normal, portal.axisW, portal.axisH, portal.width * .5, portal.height * .5)
 
         val view = views.getOrPut(sub) { View() }
-        var portal = view.portal?.takeIf(::touches)
-        if (portal == null) {
-            val hull = IPSableBridge.worldAabb(sub)
-            val searched = view.searchedBox
-            // A cached miss is safe while the body stays inside the expanded query.
-            // Moving quickly out of it triggers an immediate query, independent of cadence.
-            if (searched == null || tick < view.searchedAt || tick - view.searchedAt >= 5 ||
-                !searched.contains(hull.minX, hull.minY, hull.minZ) || !searched.contains(hull.maxX, hull.maxY, hull.maxZ)) {
-                view.searchedBox = hull.inflate(2.0)
-                view.searchedAt = tick
-                view.nearby = IPPortalLookup.touching(level, view.searchedBox!!) { supported(level, it) }
-            }
-            portal = view.nearby.firstOrNull {
-                val position = pose.position()
-                it.getDistanceToPlane(Vec3(position.x(), position.y(), position.z())) >= -0.75 && touches(it)
-            }
-            view.side = 1.0
+        val hull = IPSableBridge.worldAabb(sub)
+        val searched = view.searchedBox
+        // A cached miss is safe while the body stays inside the expanded query.
+        // Moving quickly out of it triggers an immediate query, independent of cadence.
+        if (searched == null || tick < view.searchedAt || tick - view.searchedAt >= 5 ||
+            !searched.contains(hull.minX, hull.minY, hull.minZ) || !searched.contains(hull.maxX, hull.maxY, hull.maxZ)) {
+            view.searchedBox = hull.inflate(2.0)
+            view.searchedAt = tick
+            view.nearby = IPPortalLookup.touching(level, view.searchedBox!!) { supported(level, it) }
         }
         // The rail record becomes authoritative when the first wheel crosses. It can
         // correct an early generic face choice without another spatial portal query.
-        if (portal != null || view.nearby.isNotEmpty()) {
-            val crossing = TrainPortalTransfers.crossingFor(sub)
-            val railPortal = crossing?.portal()?.takeIf(::touches)
-            if (railPortal != null) {
-                portal = railPortal
-                view.side = if (crossing.keepNormal().dot(railPortal.normal) < 0.0) -1.0 else 1.0
+        val crossing = TrainPortalTransfers.crossingFor(sub)
+        val railPortal = crossing?.portal()?.takeIf(::touches)
+        val position = pose.position()
+        val centerPosition = Vec3(position.x(), position.y(), position.z())
+        // A long wagon can touch an incoming and an outgoing portal at once.
+        // Retain every existing image until its full plot clears that plane;
+        // selecting only one removes the floor under riders at the trailing end.
+        val touching = (view.portals.keys + view.nearby + listOfNotNull(railPortal)).filter {
+            touches(it) && (it in view.portals || it === railPortal || it.getDistanceToPlane(centerPosition) >= -0.75)
+        }.toSet()
+        val iterator = view.portals.iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (entry.key !in touching) {
+                close.invoke(null, entry.value.key, "train build clear of portal")
+                iterator.remove()
             }
         }
-        if (view.portal !== portal) {
-            view.key?.let { close.invoke(null, it, "train build clear of portal") }
-            active(level, sub, false)
-            view.portal = portal
-            view.key = portal?.let { keyConstructor.newInstance(sub.uniqueId, it.uuid) }
+        var opened = false
+        for (portal in touching) {
+            val image = view.portals.getOrPut(portal) { PortalView(keyConstructor.newInstance(sub.uniqueId, portal.uuid)) }
+            if (portal === railPortal) image.side = if (crossing!!.keepNormal().dot(portal.normal) < 0.0) -1.0 else 1.0
+            if (open.invoke(null, sub, portal, level, portal.normal.scale(-image.side), tick) == true) {
+                (seen as MutableSet<Any>).add(image.key)
+                opened = true
+            }
         }
-        if (portal != null && open.invoke(null, sub, portal, level, portal.normal.scale(-view.side), tick) == true) {
-            active(level, sub, true)
-            (seen as MutableSet<Any>).add(view.key!!)
-        }
+        active(level, sub, opened)
     }
 
     /** Match IP's own handoff so clients keep the old mesh until its replacement is compiled. */

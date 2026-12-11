@@ -149,7 +149,7 @@ object TrainPortalTransfers {
             }
             if (passage.portal.isRemoved) { stop(carriage); continue }
             if (crossing == null && owner?.isAlive == true && !carriage.presentInMultipleDimensions() &&
-                passage.portal.getDistanceToNearestPointInPortal(owner.position()) > 16.0 + carriage.bogeySpacing) {
+                clearOnSourceSide(sub, passage.portal)) {
                 passages.remove(carriage) // reversed away before committing the handoff
                 continue
             }
@@ -168,6 +168,21 @@ object TrainPortalTransfers {
                 if (handoff(old, sub, target, passage.portal)) passage.handedOff = true else stop(carriage)
             } else if (target == null && sourceGone) stop(carriage)
         }
+    }
+
+    private fun clearOnSourceSide(sub: ServerSubLevel, portal: Portal): Boolean {
+        val bounds = sub.plot.boundingBox
+        if (bounds.maxX() < bounds.minX() || bounds.maxY() < bounds.minY() || bounds.maxZ() < bounds.minZ()) return false
+        val local = Vec3((bounds.minX().toDouble() + bounds.maxX() + 1.0) / 2,
+            (bounds.minY().toDouble() + bounds.maxY() + 1.0) / 2,
+            (bounds.minZ().toDouble() + bounds.maxZ() + 1.0) / 2)
+        val pose = sub.logicalPose()
+        val center = pose.transformPosition(local)
+        return TrainPortalPassageClearance.sourceSide(center,
+            pose.transformPosition(local.add((bounds.maxX().toDouble() - bounds.minX() + 1.0) / 2, 0.0, 0.0)).subtract(center),
+            pose.transformPosition(local.add(0.0, (bounds.maxY().toDouble() - bounds.minY() + 1.0) / 2, 0.0)).subtract(center),
+            pose.transformPosition(local.add(0.0, 0.0, (bounds.maxZ().toDouble() - bounds.minZ() + 1.0) / 2)).subtract(center),
+            portal.originPos, portal.normal)
     }
 
     /** Scope survives source removal callbacks and is always cleared, including rollback. */

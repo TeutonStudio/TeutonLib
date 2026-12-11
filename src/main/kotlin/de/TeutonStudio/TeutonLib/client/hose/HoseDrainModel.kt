@@ -22,15 +22,40 @@ import net.neoforged.neoforge.client.model.BakedModelWrapper
 import net.neoforged.neoforge.client.model.data.ModelData
 import net.neoforged.neoforge.client.model.data.ModelProperty
 
-/** Use the supplied drain geometry; the live head is still drawn by its entity renderer. */
+/** Keep the installed drain model and swap its stock top face for the recessed grate. */
 class HoseDrainModel(original: BakedModel, private val normal: BakedModel, private val locked: BakedModel) : BakedModelWrapper<BakedModel>(original) {
     private fun model(data: ModelData) = if (data.get(LOCKED) == true) locked else normal
 
     override fun getModelData(level: BlockAndTintGetter, pos: BlockPos, state: BlockState, data: ModelData): ModelData =
-        data.derive().with(LOCKED, HoseDrainConnection.get(level.getBlockEntity(pos))?.headId != null).build()
+        originalModel.getModelData(level, pos, state, data).derive()
+            .with(LOCKED, HoseDrainConnection.get(level.getBlockEntity(pos))?.headId != null).build()
 
-    override fun getQuads(state: BlockState?, side: Direction?, random: RandomSource, data: ModelData, renderType: RenderType?): MutableList<BakedQuad> =
-        model(data).getQuads(state, side, random, data, renderType)
+    override fun getQuads(state: BlockState?, side: Direction?, random: RandomSource, data: ModelData, renderType: RenderType?): MutableList<BakedQuad> {
+        val quads = originalModel.getQuads(state, side, random, data, renderType)
+        if (side != null) return quads
+        val top = quads.firstOrNull(::isStockTop) ?: return quads
+        return quads.toMutableList().apply {
+            remove(top)
+            addAll(model(data).getQuads(state, null, random, data, renderType))
+        }
+    }
+
+    private fun isStockTop(quad: BakedQuad): Boolean {
+        if (quad.direction != Direction.UP) return false
+        val vertices = quad.vertices
+        val stride = vertices.size / 4
+        var corners = 0
+        repeat(4) { vertex ->
+            val offset = vertex * stride
+            val x = Float.fromBits(vertices[offset])
+            val z = Float.fromBits(vertices[offset + 2])
+            if (Float.fromBits(vertices[offset + 1]) != 13f / 16f ||
+                x != 0f && x != 1f || z != 0f && z != 1f) return false
+            val corner = 2 * x.toInt() + z.toInt()
+            corners = corners or (1 shl corner)
+        }
+        return corners == 0b1111
+    }
 
     override fun getRenderTypes(state: BlockState, random: RandomSource, data: ModelData): ChunkRenderTypeSet =
         model(data).getRenderTypes(state, random, data)

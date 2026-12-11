@@ -133,6 +133,7 @@ class PeripheralVerification {
         @Throws(Exception::class)
         @JvmStatic
         private fun run(level: ServerLevel, action: String): String {
+            if (action.startsWith("heli_")) return HeliVerification.run(level, action.removePrefix("heli_"))
             if (action.startsWith("channels_")) return ChannelsVerification.run(level, action.substring(9))!!
             if (action.startsWith("console_")) return ConsoleVerification.run(level, action.substring(8))!!
             if (action.startsWith("sable_gps_")) return SableVerification.runGps(level, action.substring(10))

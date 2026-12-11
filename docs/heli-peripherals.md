@@ -6,7 +6,7 @@ Peripheral Link. Die Methoden stehen über `peripheral.call`, `peripheral.wrap`,
 auch auf eingebetteten CC-Aeroworks-Computern zur Verfügung. Vorhandene Peripheral-Typen
 und Methoden bleiben bestehen.
 
-Geprüfte Integrationsbasis: Minecraft 1.21.1, Sable 2.0.5 und das
+Geprüfte Integrationsbasis: Minecraft 1.21.1, Sable 2.0.6 und das
 Create-Aeronautics-Bundle 1.3.2 mit Aeronautics und Simulated 1.3.2. Alle Integrationen
 bleiben optional.
 

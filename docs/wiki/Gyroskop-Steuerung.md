@@ -1,5 +1,7 @@
 # Gyroskop-Steuerung
 
+> Lokaler Kandidat 1.6.4, geprüft am 29.11.2026: Echte CraftOS-Aufrufe bestehen direkt, kabelgebunden und über Peripheral Link, auch am Directional Bearing 1.0.2. Die nachfolgende historische Einschränkung für 1.6.0 gilt für diesen Kandidaten nicht mehr. Die gesamte Flugabnahme bleibt separat. Siehe [aktuellen Prüfbericht](https://github.com/TeutonStudio/TeutonLib/blob/master/docs/release-1.6.4.md).
+
 **Deutsch** · [English](Gyroskop-Steuerung-en) · [Übersicht](Home)
 
 TeutonLib v1.6.0 macht Aeronautics' **Gyroscopic Propeller Bearing** als CC:Tweaked-Peripheral vom Typ `gyroscopic_propeller_bearing` erreichbar. Die generischen Zusatzmethoden gelten auch für Unterklassen, darunter `simulated_addition:directional_gyroscopic_propeller_bearing`; deren eigener Peripheral-Typ und vorhandene Methoden bleiben erhalten.

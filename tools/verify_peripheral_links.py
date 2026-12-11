@@ -14,6 +14,8 @@ profile=sys.argv[1] if len(sys.argv)>1 else 'cc'
 dbw='--dbw' in sys.argv
 channels_only='--channels-only' in sys.argv
 simulated='--simulated' in sys.argv
+heli_addition='--heli-addition' in sys.argv
+if heli_addition and not simulated: raise SystemExit('--heli-addition requires --simulated')
 addon=None
 if '--console-addon' in sys.argv:
  index=sys.argv.index('--console-addon')+1
@@ -45,6 +47,13 @@ properties.write_text('\n'.join(lines)+'\n')
 logpath=report/f'{report_name}.log'
 log=logpath.open('w')
 extra_args = ['-PperipheralTests', '-PperipheralRuntime='+profile] + (['-PdbwTests'] if dbw else [])
+if heli_addition:
+ extra_args.append('-PheliTests')
+ heli_source=root.parent/'CCSkriptPackete/Helikopter Verwalter'
+ if not (heli_source/'heli.lua').is_file(): raise SystemExit('Canonical helicopter sources missing: '+str(heli_source))
+ heli_override=report/'heli-source.gradle'
+ heli_override.write_text("allprojects { afterEvaluate { neoForge.runs.getByName('smokeServer').systemProperty('teutonlib.heliSource', %s) } }\n" % json.dumps(str(heli_source)))
+ extra_args += ['-I',str(heli_override)]
 # Optional current addon binary for workspaces whose bundled console fixture predates TeutonLib.
 if addon is not None:
  override=report/'peripheral-console-addon.gradle'
@@ -151,6 +160,17 @@ try:
    else: raise AssertionError(action+' timed out: '+result)
   if simulated:
    assert 'PASS gearshift' in command('teutonlib_link_test gearshift')
+   for heli_action in (('start','start_directional','start_cli') if heli_addition else ('start',)):
+    assert 'STARTED heli' in command('teutonlib_link_test heli_'+heli_action)
+    deadline=time.monotonic()+40
+    while time.monotonic()<deadline:
+     result=request(2,'teutonlib_link_test heli_result').strip()
+     if result.startswith('PASS heli '): checks.append({'heli':result});print(result,flush=True);break
+     if 'FAIL' in result: raise AssertionError(result)
+     time.sleep(.25)
+    else: raise AssertionError('Heli peripheral timeout: '+result)
+    assert 'PASS heli_expired' in command('teutonlib_link_test heli_expired')
+    assert 'PASS heli_cleanup' in command('teutonlib_link_test heli_cleanup')
   if profile=='console':
    assert 'PASS sable' in command('teutonlib_link_test sable')
    assert 'STARTED sable_gps' in command('teutonlib_link_test sable_gps_start')

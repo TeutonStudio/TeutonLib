@@ -12,6 +12,16 @@ class TrainPortalClipTest {
     private val y = Vec3(0.0, 1.0, 0.0)
     private val z = Vec3(0.0, 0.0, 1.0)
 
+    @Test fun `nine block wagon needs both portal images in an eight block gap`() {
+        fun at(centerX: Double, portalX: Double) = TrainPortalClip.touches(
+            Vec3(centerX, 0.0, 0.0), x.scale(4.5), y, z,
+            Vec3(portalX, 0.0, 0.0), x, z, y, 3.0, 3.0)
+        assertTrue(at(330.0, 326.0), "the rear floor still spans the incoming portal")
+        assertTrue(at(330.0, 334.0), "the front already spans the outgoing portal")
+        assertFalse(at(330.53, 326.0), "release the incoming image after full clearance")
+        assertTrue(at(330.53, 334.0))
+    }
+
     private fun touches(center: Vec3, halfX: Vec3 = x, halfY: Vec3 = y, halfZ: Vec3 = z.scale(0.5)) =
         TrainPortalClip.touches(center, halfX, halfY, halfZ, Vec3.ZERO, z, x, y, 1.0, 1.0)
 
